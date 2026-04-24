@@ -35,17 +35,44 @@ All settings are controlled via the `config.yaml` file.
   - `sigma_mm`: Your assumed prior noise standard deviation in millimeters.
   - `alpha`: The significance level (default 0.05).
 
-## 4. Running the Program
+## 4. Running the Adaptive OMT Program
 
-Run the program from your terminal:
+Run the main program from your terminal to automatically find the best deformation model:
 
 ```bash
 python main.py config.yaml
 ```
 
-## 5. Understanding the Output
-
 When it finishes, it generates:
 1. **`iter_X_fit.png`**: Plots of each iteration.
 2. **`iter_X_fit_final.png`**: The plot of the final, accepted model.
 3. **`adaptive_omt_1d_report.md`**: A summary Markdown report detailing the exact mathematical model used at each step, OMT statistics, and reasons for adaptation.
+
+## 5. Generating a Modeled Timeseries File
+
+Once you have identified the recommended deformation model from the `adaptive_omt_1d_report.md` file, you can apply it to your data and generate a new CSV/Excel file containing a `modeled` column using the `fit_model.py` tool.
+
+The `fit_model.py` tool uses a command-line interface similar to MintPy's `timeseries2velocity.py`.
+
+### Examples:
+```bash
+# Basic linear trend
+python fit_model.py input_timeseries.csv --poly 1
+
+# Linear trend + Annual and Semi-annual periods
+python fit_model.py input_timeseries.csv --poly 1 --period 1.0 0.5
+
+# Linear trend + Kinematic break (polyline) at a specific date
+python fit_model.py input_timeseries.csv --poly 1 --polyline 20210301
+
+# Complex model with seasonal and step terms, outputting to a specific file
+python fit_model.py input_timeseries.csv --poly 1 --period 1.0 --step 20170910 -o custom_output.csv
+```
+
+### Advanced Usage & Columns:
+If your CSV columns do not use standard names like `date` or `displacement_mm`, you can specify them manually:
+```bash
+python fit_model.py my_data.csv --date-col "Acquisition_Date" --target-col "Deformation" --unit "m" --poly 1
+```
+
+The resulting file will retain all your original columns and add a new column named `modeled` containing the mathematical fit at each date.
