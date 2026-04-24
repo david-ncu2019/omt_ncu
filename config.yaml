@@ -1,0 +1,29 @@
+# OMT Standalone Configuration File
+# ----------------------------------------------------
+# Data Input
+# ----------------------------------------------------
+data:
+  file_path: "input_timeseries.csv"    # Path to the input file (CSV or Excel)
+  date_column: "date"                  # Column name containing the datetime strings (YYYYMMDD or YYYY-MM-DD)
+  target_column: "displacement_mm"     # Column name containing the displacement values
+  unit: "mm"                           # Unit of the target column ('mm' or 'm'). Will be converted to 'm' internally.
+
+# ----------------------------------------------------
+# Initial Deformation Model
+# ----------------------------------------------------
+# This defines the starting functional model before DIA adaptation.
+model:
+  polynomial: 1            # 0: offset, 1: linear velocity, 2: acceleration
+  periodic: []             # e.g., [1.0, 0.5] for annual and semi-annual terms (in years)
+  stepDate: []             # e.g., ['20210301'] for coseismic jumps (YYYYMMDD)
+  polyline: []             # e.g., ['20210301'] for kinematic breaks/changes in rate (YYYYMMDD)
+  exp: {}                  # Exponential relaxation. Format: {'YYYYMMDD': [tau_days, ...]}
+  log: {}                  # Logarithmic relaxation. Format: {'YYYYMMDD': [tau_days, ...]}
+
+# ----------------------------------------------------
+# OMT / DIA Framework Settings
+# ----------------------------------------------------
+omt:
+  sigma_mm: 10.0           # Prior assumed noise standard deviation in mm
+  alpha: 0.05              # Significance level for the chi-squared threshold
+  max_iterations: 4        # Maximum number of DIA adaptation iterations
